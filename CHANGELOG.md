@@ -8,6 +8,9 @@ The format is based on [Common Changelog](https://common-changelog.org).
 
 ### Added
 
+- `make lint`, and so `make all`, runs strict `yamllint` over every tracked YAML
+  file and `actionlint` over the workflows. Contributors now need `actionlint`
+  and ShellCheck on `PATH`.
 - Bun-based repository scaffold: exact pins for ReScript 12.3.1 and
   `rescript-bun` 2.1.0, an in-source namespaced build, and sequential
   `make all` gates for formatting, compiler warnings as errors, reanalyze,

@@ -72,7 +72,7 @@ Z3_VERSION = 4.12.1
 SKILLS_DEST ?= $(HOME)/.codex/skills
 JS_SUITES = $(wildcard tests/*.test.mjs)
 
-.PHONY: help install install-skills build watch clean fmt check-fmt typecheck lint reanalyze \
+.PHONY: help install install-skills build watch clean fmt check-fmt typecheck lint reanalyze yamllint actionlint \
 	test coverage prove markdownlint docs-check spelling audit all check \
 	skill-frontmatter-lint skill-manifest-validate skill-manifest-check
 
@@ -118,7 +118,9 @@ reanalyze: ## Fail on dead code or unhandled exceptions reported by reanalyze
 	+$(MAKE) build
 	$(BUN) $(GATES)/check-reanalyze.mjs
 
-lint: ## Compiler, reanalyze, Biome, Markdown, and skill manifest checks
+lint: ## YAML, workflow, compiler, reanalyze, Biome, Markdown, and skill manifest checks
+	+$(MAKE) yamllint
+	+$(MAKE) actionlint
 	+$(MAKE) typecheck
 	+$(MAKE) reanalyze
 	$(BIOME) lint .
@@ -206,3 +208,14 @@ all: ## Run every commit gate sequentially, even under make -j
 	+$(MAKE) spelling
 
 check: all ## Alias for `make all`
+
+ACTIONLINT ?= actionlint
+
+# yamllint reads `.yamllint.yml`, which extends `.yamllint-estate.yml`, and
+# resolves that path against the working directory, so it runs from the root.
+yamllint: ## Lint every tracked YAML file strictly
+	git ls-files --cached -- '*.yml' '*.yaml' >/dev/null
+	git ls-files -z '*.yml' '*.yaml' | xargs -0 -r $(YAMLLINT) --strict --
+
+actionlint: ## Lint the GitHub Actions workflows, including their shell scripts
+	$(ACTIONLINT)
