@@ -70,8 +70,11 @@ Two consequences matter day to day:
 1. `check-fmt`: `rescript format --check` over every tracked or untracked
    `.res`/`.resi`; the fence gate in check mode; Biome's formatter over
    authored JavaScript and JSON; and `mdtablefix --check`.
-2. `lint`: a full compile with warnings as errors (`typecheck`), reanalyze,
-   `biome lint`, markdownlint, and the skill manifest contract.
+2. `lint`: `yamllint --strict` (the pinned 1.38.0) over every tracked YAML
+   file, `actionlint` over the workflows, a full compile with warnings as errors
+   (`typecheck`), reanalyze, `biome lint`, markdownlint, and the skill
+   manifest contract. Put `actionlint` and ShellCheck on `PATH`; CI installs
+   them with the shared `install-yaml-lint` action.
 3. `test`: compile, then `bun test` with every suite named explicitly.
 4. `spelling`: the shared en-GB-oxendict gate. It checks only files Git
    tracks, so stage new files before running it.
